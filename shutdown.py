@@ -32,9 +32,7 @@ for path in glob.glob(f"{PROFILES_DIR}/*.json"):
 with open(DATA_FILE, "r") as f:
     devices = json.load(f)
 
-# Sort devices by profile priority (lowest number shuts down first)
-devices.sort(key=lambda d: profiles.get(d["type"], {}).get("priority", 50))
-
+# Execute in the exact order configured in the Web UI (top to bottom)
 for d in devices:
     p = profiles.get(d["type"])
     if not p:
