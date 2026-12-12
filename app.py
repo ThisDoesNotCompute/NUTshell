@@ -103,19 +103,19 @@ HTML = """
   <h2>Settings</h2>
   <div class="panel">
     <form method="POST" action="/settings">
-      <h3>NUT Server</h3>
+      <h3>NUT server</h3>
       <div class="form-row">
-        <label>Server Location:
+        <label>Server location:
           <select id="nut-location" name="nut_location" onchange="updateNutInputs(true)">
             <option value="localhost" {{ 'selected' if settings.nut_location == 'localhost' }}>Localhost (127.0.0.1)</option>
-            <option value="custom" {{ 'selected' if settings.nut_location == 'custom' }}>Custom IP</option>
+            <option value="custom" {{ 'selected' if settings.nut_location == 'custom' }}>Custom address</option>
             <option value="synology" {{ 'selected' if settings.nut_location == 'synology' }}>Synology DSM (Local)</option>
           </select>
         </label>
       </div>
 
       <div id="nut-host-field" class="form-row" style="display: none;">
-        <label>NUT Server IP / Hostname:
+        <label>NUT server address or FQDN:
           <input id="nut-host" name="nut_host" value="{{ settings.nut_host }}" placeholder="e.g. 192.168.1.50">
         </label>
       </div>
@@ -124,7 +124,7 @@ HTML = """
         <label>Port:
           <input id="nut-port" name="nut_port" type="number" min="1" max="65535" value="{{ settings.nut_port }}" style="width: 80px;">
         </label>
-        <label style="margin-left: 12px;">UPS Name:
+        <label style="margin-left: 12px;">UPS name:
           <input id="nut-ups-name" name="nut_ups_name" value="{{ settings.nut_ups_name }}" placeholder="e.g. ups" style="width: 120px;" required>
         </label>
       </div>
@@ -140,36 +140,36 @@ HTML = """
 
       <hr style="border: 0; border-top: 1px solid var(--border); margin: 14px 0;">
 
-      <h3>Shutdown Trigger</h3>
+      <h3>Shutdown trigger</h3>
       <div class="form-row">
-        <label>Trigger Mode:
+        <label>Trigger mode:
           <select id="trigger-mode" name="mode" onchange="updateTriggerInputs()">
-            <option value="fsd" {{ 'selected' if settings.mode == 'fsd' }}>Follow NUT Server FSD</option>
-            <option value="battery" {{ 'selected' if settings.mode == 'battery' }}>Battery Percentage Threshold</option>
-            <option value="runtime" {{ 'selected' if settings.mode == 'runtime' }}>Remaining Runtime Threshold</option>
+            <option value="fsd" {{ 'selected' if settings.mode == 'fsd' }}>Follow NUT server forced shutdown</option>
+            <option value="battery" {{ 'selected' if settings.mode == 'battery' }}>Battery percentage threshold</option>
+            <option value="runtime" {{ 'selected' if settings.mode == 'runtime' }}>Remaining runtime threshold</option>
           </select>
         </label>
       </div>
 
       <div id="battery-field" class="form-row" style="display: none;">
-        <label>Battery Threshold (%):
+        <label>Battery threshold (%):
           <input name="battery_percent" type="number" min="1" max="99" value="{{ settings.battery_percent }}" style="width: 70px;">
         </label>
       </div>
 
       <div id="runtime-field" class="form-row" style="display: none;">
-        <label>Runtime Threshold (min):
+        <label>Runtime threshold (min):
           <input name="runtime_minutes" type="number" min="1" max="240" value="{{ settings.runtime_minutes }}" style="width: 70px;">
         </label>
       </div>
 
-      <button type="submit">Save Settings</button>
+      <button type="submit">Save settings</button>
     </form>
   </div>
 
-  <h2>Configured Devices (Shutdown Order)</h2>
+  <h2>Configured Devices</h2>
   <table>
-    <tr><th>#</th><th>Name</th><th>OS Profile</th><th>IP</th><th>Delay (min)</th><th>Actions</th></tr>
+    <tr><th>Order</th><th>Name</th><th>Profile</th><th>Address</th><th>Delay (min)</th><th>Actions</th></tr>
     {% for d in devices %}
     <tr>
       <td>
@@ -189,26 +189,26 @@ HTML = """
     {% endfor %}
   </table>
 
-  <h3>Add Device</h3>
+  <h3>Add device</h3>
   <form method="POST" action="/add">
-    <input name="name" placeholder="Device Name (e.g. Core Switch)" required><br>
+    <input name="name" placeholder="Device name" required><br>
     <select name="type">
       {% for pid, p in profiles.items() %}
       <option value="{{ pid }}">{{ p.name }}</option>
       {% endfor %}
     </select><br>
-    <input name="ip" placeholder="IP Address" required><br>
-    <input name="credential" placeholder="SSH User or API Key" required style="width: 300px;"><br>
+    <input name="ip" placeholder="IP address or FQDN" required><br>
+    <input name="credential" placeholder="SSH username or API key" required style="width: 300px;"><br>
     <input name="delay" type="number" value="0" min="0" style="width: 80px;"> Delay in minutes (if supported)<br>
-    <button type="submit">Add Device</button>
+    <button type="submit">Add device</button>
   </form>
 
   <h2>SSH Public Key</h2>
   <div class="panel">
-    <button id="pubkey-toggle" type="button" onclick="togglePubKey()">Show SSH Public Key</button>
+    <button id="pubkey-toggle" type="button" onclick="togglePubKey()">Show NUTshell SSH public key</button>
     <div id="pubkey-section" style="display: none; margin-top: 10px;">
       <div style="font-size: 0.85rem; color: var(--muted);">
-        Click the key below to select all, then copy it to your SSH-based devices (e.g., Juniper switches or Linux servers):
+        Click the key below to select all, then copy it to your SSH-based devices so NUTshell can connect to them:
       </div>
       <div class="pubkey-box">{{ pubkey }}</div>
     </div>
