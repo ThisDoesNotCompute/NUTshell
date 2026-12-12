@@ -1,0 +1,10 @@
+{
+  "id": "junos",
+  "name": "Juniper (Junos SSH)",
+  "method": "ssh",
+  "priority": 90,
+  "credential_label": "SSH Username",
+  "command_template": "request system power-off in {delay}",
+  "command_no_delay": "request system power-off",
+  "test_command": "show version"
+}

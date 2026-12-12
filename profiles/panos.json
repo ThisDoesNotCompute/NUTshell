@@ -1,0 +1,9 @@
+{
+  "id": "panos",
+  "name": "Palo Alto (PAN-OS XML API)",
+  "method": "http",
+  "priority": 10,
+  "credential_label": "API Key",
+  "url_template": "https://{ip}/api/?type=op&cmd=<request><shutdown><system></system></shutdown></request>&key={credential}",
+  "test_url_template": "https://{ip}/api/?type=op&cmd=<show><system><info></info></system></show>&key={credential}"
+}

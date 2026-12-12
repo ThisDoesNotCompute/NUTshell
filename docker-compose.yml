@@ -1,0 +1,10 @@
+services:
+  nutshell:
+    build: .
+    container_name: nutshell
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./juniper_ups_key:/root/.ssh/juniper_ups_key:ro
+      - ./profiles:/profiles:ro
+      - ./data:/data
