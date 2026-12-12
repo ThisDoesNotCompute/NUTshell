@@ -10,7 +10,7 @@ set system login class ups-shutdown-class deny-commands ".*"
 ```
 4. Create a service account tied to that login class and set it for SSH public key auth:
 ```
-	set system login user ups-shutdown class ups-shutdown-class
-	set system login user ups-shutdown authentication ssh-rsa "<ssh-public-key>"
+set system login user ups-shutdown class ups-shutdown-class
+set system login user ups-shutdown authentication ssh-rsa "<ssh-public-key>"
 ```
 5. Commit the changes.
