@@ -49,7 +49,7 @@ for d in devices:
         else:
             cmd = p.get("command_no_delay", p["command_template"]).format(**d)
         subprocess.run([
-            "ssh", "-i", "/root/.ssh/juniper_ups_key",
+            "ssh", "-i", "/keys/nutshell_key",
             "-o", "StrictHostKeyChecking=no", "-o", "ConnectTimeout=5",
             f"{d['credential']}@{d['ip']}", cmd
         ])
