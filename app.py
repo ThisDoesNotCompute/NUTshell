@@ -237,7 +237,7 @@ HTML = """
       const toggleBtn = document.getElementById("pubkey-toggle");
       const hidden = section.style.display === "none";
       section.style.display = hidden ? "block" : "none";
-      toggleBtn.textContent = hidden ? "Hide SSH Public Key" : "Show SSH Public Key";
+      toggleBtn.textContent = hidden ? "Hide public key" : "Show NUTshell SSH public key";
     }
 
     let prevLocation = document.getElementById("nut-location").value;
