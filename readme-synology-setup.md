@@ -10,9 +10,9 @@ mkdir -p /volume1/docker/nutshell/data
 ```
 5. If you are adding devices that NUTshell will use SSH to connect to, generate a keypair:
 ```
-ssh-keygen -t rsa -b 4096 -f /volume1/docker/nutshell/juniper_ups_key -N ""
-chmod 600 /volume1/docker/nutshell/juniper_ups_key
-cat /volume1/docker/nutshell/juniper_ups_key.pub
+ssh-keygen -t rsa -b 4096 -f /volume1/docker/nutshell/keys/nutshell_key -N ""
+chmod 600 /volume1/docker/nutshell/keys/nutshell_key
+cat /volume1/docker/nutshell/keys/nutshell_key.pub
 ```
 6. Copy the output of the last command and save it somewhere, you'll need it later. This is your SSH public key.
 7. Copy the NUTshell files into the root of the NUTshell folder. (You can do this through File Station in the Synology web UI, SMB from your computer, or the SSH session.)
