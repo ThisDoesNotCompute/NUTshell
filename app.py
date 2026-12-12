@@ -47,7 +47,7 @@ HTML = """
     .state-warn { color: #fab005; }
     .state-err { color: #ff6b6b; }
     .form-row { margin: 6px 0; }
-    textarea.pubkey { width: 100%; box-sizing: border-box; font-family: monospace; font-size: 0.85rem; resize: vertical; background-color: var(--input-bg); color: var(--text); border: 1px solid var(--input-border); border-radius: 3px; padding: 8px; }
+    .pubkey-box { font-family: monospace; font-size: 0.85rem; word-break: break-all; white-space: pre-wrap; user-select: all; background-color: var(--input-bg); color: var(--text); border: 1px solid var(--input-border); border-radius: 3px; padding: 10px; margin-top: 8px; }
     table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
     th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
     th { background-color: var(--panel); }
@@ -167,15 +167,6 @@ HTML = """
     </form>
   </div>
 
-  <h2>SSH Public Key</h2>
-  <div class="panel">
-    <div style="font-size: 0.85rem; color: var(--muted); margin-bottom: 6px;">
-      Copy this key to your SSH-based devices (e.g., Juniper switches or Linux servers):
-    </div>
-    <textarea id="ssh-pubkey" class="pubkey" rows="3" readonly>{{ pubkey }}</textarea>
-    <button id="copy-key-btn" type="button" onclick="copyPubKey()">Copy Public Key</button>
-  </div>
-
   <h2>Configured Devices (Shutdown Order)</h2>
   <table>
     <tr><th>#</th><th>Name</th><th>OS Profile</th><th>IP</th><th>Delay (min)</th><th>Actions</th></tr>
@@ -212,6 +203,17 @@ HTML = """
     <button type="submit">Add Device</button>
   </form>
 
+  <h2>SSH Public Key</h2>
+  <div class="panel">
+    <button id="pubkey-toggle" type="button" onclick="togglePubKey()">Show SSH Public Key</button>
+    <div id="pubkey-section" style="display: none; margin-top: 10px;">
+      <div style="font-size: 0.85rem; color: var(--muted);">
+        Click the key below to select all, then copy it to your SSH-based devices (e.g., Juniper switches or Linux servers):
+      </div>
+      <div class="pubkey-box">{{ pubkey }}</div>
+    </div>
+  </div>
+
   <script>
     const btn = document.getElementById("theme-toggle");
     function applyTheme(theme) {
@@ -230,18 +232,12 @@ HTML = """
     }
     applyTheme(localStorage.getItem("theme") || "dark");
 
-    function copyPubKey() {
-      const field = document.getElementById("ssh-pubkey");
-      const copyBtn = document.getElementById("copy-key-btn");
-      field.select();
-      navigator.clipboard.writeText(field.value).then(() => {
-        copyBtn.textContent = "Copied!";
-        setTimeout(() => { copyBtn.textContent = "Copy Public Key"; }, 2000);
-      }).catch(() => {
-        document.execCommand("copy");
-        copyBtn.textContent = "Copied!";
-        setTimeout(() => { copyBtn.textContent = "Copy Public Key"; }, 2000);
-      });
+    function togglePubKey() {
+      const section = document.getElementById("pubkey-section");
+      const toggleBtn = document.getElementById("pubkey-toggle");
+      const hidden = section.style.display === "none";
+      section.style.display = hidden ? "block" : "none";
+      toggleBtn.textContent = hidden ? "Hide SSH Public Key" : "Show SSH Public Key";
     }
 
     let prevLocation = document.getElementById("nut-location").value;
