@@ -51,6 +51,7 @@ HTML = """
     th { background-color: var(--panel); }
     a { color: var(--link-del); text-decoration: none; margin-right: 10px; }
     a.test-link { color: var(--link-test); }
+    a.move-link { color: var(--text); margin-right: 6px; }
     a:hover { text-decoration: underline; }
     input, select, button { padding: 6px; margin: 4px 0; background-color: var(--input-bg); color: var(--text); border: 1px solid var(--input-border); border-radius: 3px; }
     button { background-color: var(--btn-bg); cursor: pointer; }
@@ -164,11 +165,16 @@ HTML = """
     </form>
   </div>
 
-  <h2>Configured Devices</h2>
+  <h2>Configured Devices (Shutdown Order)</h2>
   <table>
-    <tr><th>Name</th><th>OS Profile</th><th>IP</th><th>Delay (min)</th><th>Actions</th></tr>
+    <tr><th>#</th><th>Name</th><th>OS Profile</th><th>IP</th><th>Delay (min)</th><th>Actions</th></tr>
     {% for d in devices %}
     <tr>
+      <td>
+        {{ loop.index }}
+        {% if not loop.first %}<a class="move-link" href="/move/{{ loop.index0 }}/up" title="Move Up">▲</a>{% endif %}
+        {% if not loop.last %}<a class="move-link" href="/move/{{ loop.index0 }}/down" title="Move Down">▼</a>{% endif %}
+      </td>
       <td>{{ d.name }}</td>
       <td>{{ profiles.get(d.type, {}).get('name', d.type) }}</td>
       <td>{{ d.ip }}</td>
@@ -458,6 +464,17 @@ def update_settings():
         "nut_user": user,
         "nut_pass": pw
     })
+    return redirect("/")
+
+@app.route("/move/<int:idx>/<direction>")
+def move_device(idx, direction):
+    devices = load_devices()
+    if direction == "up" and 0 < idx < len(devices):
+        devices[idx - 1], devices[idx] = devices[idx], devices[idx - 1]
+        save_devices(devices)
+    elif direction == "down" and 0 <= idx < len(devices) - 1:
+        devices[idx + 1], devices[idx] = devices[idx], devices[idx + 1]
+        save_devices(devices)
     return redirect("/")
 
 @app.route("/test/<int:idx>")
