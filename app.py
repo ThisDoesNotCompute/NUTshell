@@ -6,6 +6,7 @@ DATA_FILE = "/data/devices.json"
 SETTINGS_FILE = "/data/settings.json"
 PROFILES_DIR = "/profiles"
 UPSMON_CONF = "/etc/nut/upsmon.conf"
+PUBKEY_FILE = "/keys/nutshell_key.pub"
 
 DEFAULT_SETTINGS = {
     "mode": "fsd",
@@ -46,6 +47,7 @@ HTML = """
     .state-warn { color: #fab005; }
     .state-err { color: #ff6b6b; }
     .form-row { margin: 6px 0; }
+    textarea.pubkey { width: 100%; box-sizing: border-box; font-family: monospace; font-size: 0.85rem; resize: vertical; background-color: var(--input-bg); color: var(--text); border: 1px solid var(--input-border); border-radius: 3px; padding: 8px; }
     table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
     th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
     th { background-color: var(--panel); }
@@ -165,6 +167,15 @@ HTML = """
     </form>
   </div>
 
+  <h2>SSH Public Key</h2>
+  <div class="panel">
+    <div style="font-size: 0.85rem; color: var(--muted); margin-bottom: 6px;">
+      Copy this key to your SSH-based devices (e.g., Juniper switches or Linux servers):
+    </div>
+    <textarea id="ssh-pubkey" class="pubkey" rows="3" readonly>{{ pubkey }}</textarea>
+    <button id="copy-key-btn" type="button" onclick="copyPubKey()">Copy Public Key</button>
+  </div>
+
   <h2>Configured Devices (Shutdown Order)</h2>
   <table>
     <tr><th>#</th><th>Name</th><th>OS Profile</th><th>IP</th><th>Delay (min)</th><th>Actions</th></tr>
@@ -218,6 +229,20 @@ HTML = """
       applyTheme(next);
     }
     applyTheme(localStorage.getItem("theme") || "dark");
+
+    function copyPubKey() {
+      const field = document.getElementById("ssh-pubkey");
+      const copyBtn = document.getElementById("copy-key-btn");
+      field.select();
+      navigator.clipboard.writeText(field.value).then(() => {
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => { copyBtn.textContent = "Copy Public Key"; }, 2000);
+      }).catch(() => {
+        document.execCommand("copy");
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => { copyBtn.textContent = "Copy Public Key"; }, 2000);
+      });
+    }
 
     let prevLocation = document.getElementById("nut-location").value;
     function updateNutInputs(userChanged) {
@@ -301,6 +326,12 @@ HTML = """
 </body>
 </html>
 """
+
+def load_pubkey():
+    if not os.path.exists(PUBKEY_FILE):
+        return "Public key not found. Restart the container to generate one."
+    with open(PUBKEY_FILE, "r") as f:
+        return f.read().strip()
 
 def load_profiles():
     profiles = {}
@@ -437,6 +468,7 @@ def index():
         profiles=load_profiles(),
         settings=load_settings(),
         ups=get_ups_status(),
+        pubkey=load_pubkey(),
         test_result=None,
         test_ok=False
     )
@@ -517,6 +549,7 @@ def test_device(idx):
         profiles=profiles,
         settings=load_settings(),
         ups=get_ups_status(),
+        pubkey=load_pubkey(),
         test_result=test_result,
         test_ok=test_ok
     )
