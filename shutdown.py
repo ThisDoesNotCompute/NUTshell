@@ -42,14 +42,21 @@ for d in devices:
 
     if p["method"] == "http":
         url = p["url_template"].format(**d)
-        subprocess.run(["curl", "-s", "-k", "--max-time", "5", url])
+        res = subprocess.run(["curl", "-s", "-k", "--max-time", "5", url], capture_output=True, text=True)
+        print(f"[NUTshell] HTTP {d['name']} ({d['ip']}): {res.stdout.strip()} {res.stderr.strip()}", flush=True)
     elif p["method"] == "ssh":
         if d.get("delay", 0) > 0 and "command_template" in p:
             cmd = p["command_template"].format(**d)
         else:
             cmd = p.get("command_no_delay", p["command_template"]).format(**d)
-        subprocess.run([
-            "ssh", "-i", "/keys/nutshell_key",
-            "-o", "StrictHostKeyChecking=no", "-o", "ConnectTimeout=5",
-            f"{d['credential']}@{d['ip']}", cmd
-        ])
+        res = subprocess.run(
+            [
+                "ssh", "-i", "/keys/nutshell_key",
+                "-o", "StrictHostKeyChecking=no", "-o", "ConnectTimeout=5",
+                f"{d['credential']}@{d['ip']}", cmd
+            ],
+            input=p.get("confirm_input"),
+            capture_output=True,
+            text=True
+        )
+        print(f"[NUTshell] SSH {d['name']} ({d['ip']}): {res.stdout.strip()} {res.stderr.strip()}", flush=True)
