@@ -5,6 +5,6 @@ services:
     network_mode: host
     restart: unless-stopped
     volumes:
-      - ./keys:/keys:ro
+      - ./keys:/keys
       - ./profiles:/profiles:ro
       - ./data:/data
