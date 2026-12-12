@@ -481,7 +481,7 @@ def test_device(idx):
         elif method == "ssh" and "test_command" in p:
             res = subprocess.run(
                 [
-                    "ssh", "-i", "/root/.ssh/juniper_ups_key",
+                    "ssh", "-i", "/keys/nutshell_key",
                     "-o", "StrictHostKeyChecking=no", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5",
                     f"{d['credential']}@{d['ip']}", p["test_command"]
                 ],
